@@ -33,15 +33,15 @@ export const TaskItem = ({ task, todolist }: Props) => {
   }
 
   const isTaskCompleted = task.status === TaskStatus.Completed
-  const disabled = todolist.entityStatus === "loading"
+  const isTodolistStatusLoading = todolist.entityStatus === "loading"
 
   return (
     <ListItem sx={getListItemSx(isTaskCompleted)}>
       <div>
-        <Checkbox checked={isTaskCompleted} onChange={changeTaskStatus} disabled={disabled} />
-        <EditableSpan value={task.title} onChange={changeTaskTitle} disabled={disabled} />
+        <Checkbox checked={isTaskCompleted} onChange={changeTaskStatus} disabled={isTodolistStatusLoading} />
+        <EditableSpan value={task.title} onChange={changeTaskTitle} disabled={isTodolistStatusLoading} />
       </div>
-      <IconButton onClick={deleteTask} disabled={disabled}>
+      <IconButton onClick={deleteTask} disabled={isTodolistStatusLoading}>
         <DeleteIcon />
       </IconButton>
     </ListItem>

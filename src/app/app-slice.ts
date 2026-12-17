@@ -9,13 +9,13 @@ export const appSlice = createSlice({
     themeMode: "light" as ThemeMode,
     status: "idle" as RequestStatus,
     error: null as string | null,
-    isLoggedIn: false,
+    isLoggedIn: false
   },
   selectors: {
-    selectThemeMode: (state) => state.themeMode,
+    selectThemeMode: state => state.themeMode,
     selectAppStatus: (state) => state.status,
     selectAppError: (state) => state.error,
-    selectIsLoggedIn: (state) => state.isLoggedIn,
+    selectIsLoggedIn: (state) => state.isLoggedIn
   },
   extraReducers: (builder) => {
     builder
@@ -35,7 +35,7 @@ export const appSlice = createSlice({
         state.status = "failed"
       })
   },
-  reducers: (create) => ({
+  reducers: create => ({
     changeThemeModeAC: create.reducer<{ themeMode: ThemeMode }>((state, action) => {
       state.themeMode = action.payload.themeMode
     }),
@@ -47,8 +47,8 @@ export const appSlice = createSlice({
     }),
     setIsLoggedInAC: create.reducer<{ isLoggedIn: boolean }>((state, action) => {
       state.isLoggedIn = action.payload.isLoggedIn
-    }),
-  }),
+    })
+  })
 })
 
 export const { selectThemeMode, selectAppStatus, selectAppError, selectIsLoggedIn } = appSlice.selectors

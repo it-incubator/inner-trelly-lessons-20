@@ -1,13 +1,18 @@
 import { setAppErrorAC } from "@/app/app-slice"
 import { isErrorWithDetail } from "./isErrorWithDetail"
-import { BaseQueryApi, FetchBaseQueryError, FetchBaseQueryMeta, QueryReturnValue } from "@reduxjs/toolkit/query/react"
+import {
+  BaseQueryApi,
+  FetchBaseQueryError,
+  FetchBaseQueryMeta,
+  QueryReturnValue,
+} from "@reduxjs/toolkit/query/react"
 
 export const handleError = (
   api: BaseQueryApi,
-  result: QueryReturnValue<unknown, FetchBaseQueryError, FetchBaseQueryMeta>
+  result: QueryReturnValue<unknown, FetchBaseQueryError, FetchBaseQueryMeta>,
 ) => {
   let error = "Some error occurred"
-  
+
   if (result.error) {
     switch (result.error.status) {
       case "FETCH_ERROR":

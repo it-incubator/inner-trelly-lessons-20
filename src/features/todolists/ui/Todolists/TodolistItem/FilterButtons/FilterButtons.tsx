@@ -16,12 +16,16 @@ export const FilterButtons = ({ todolist }: Props) => {
 
   const changeFilter = (filter: FilterValues) => {
     dispatch(
-      todolistsApi.util.updateQueryData("getTodolists", undefined, (state) => {
-        const todolist = state.find((todolist) => todolist.id === id)
-        if (todolist) {
-          todolist.filter = filter
-        }
-      }),
+      todolistsApi.util.updateQueryData(
+        "getTodolists",
+        undefined,
+        (state) => {
+          const todolist = state.find((todolist) => todolist.id === id)
+          if (todolist) {
+            todolist.filter = filter
+          }
+        },
+      ),
     )
   }
 

@@ -14,12 +14,13 @@ export const Tasks = ({ todolist }: Props) => {
 
   const { data, isLoading } = useGetTasksQuery(id)
 
-  let filteredTasks = data?.items
+  const todolistTasks = data?.items
+  let filteredTasks = todolistTasks
   if (filter === "active") {
-    filteredTasks = filteredTasks?.filter((task) => task.status === TaskStatus.New)
+    filteredTasks = todolistTasks?.filter((task) => task.status === TaskStatus.New)
   }
   if (filter === "completed") {
-    filteredTasks = filteredTasks?.filter((task) => task.status === TaskStatus.Completed)
+    filteredTasks = todolistTasks?.filter((task) => task.status === TaskStatus.Completed)
   }
 
   if (isLoading) {
@@ -31,7 +32,11 @@ export const Tasks = ({ todolist }: Props) => {
       {filteredTasks?.length === 0 ? (
         <p>Тасок нет</p>
       ) : (
-        <List>{filteredTasks?.map((task) => <TaskItem key={task.id} task={task} todolist={todolist} />)}</List>
+        <List>
+          {filteredTasks?.map((task) => (
+            <TaskItem key={task.id} task={task} todolist={todolist} />
+          ))}
+        </List>
       )}
     </>
   )

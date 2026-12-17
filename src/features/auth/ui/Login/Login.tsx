@@ -1,6 +1,7 @@
-import { selectThemeMode, setIsLoggedInAC } from "@/app/app-slice"
+import { selectIsLoggedIn, selectThemeMode, setIsLoggedInAC } from "@/app/app-slice"
 import { AUTH_TOKEN, REFRESH_TOKEN } from "@/common/constants"
 import { useAppDispatch, useAppSelector } from "@/common/hooks"
+import { Path } from "@/common/routing"
 import { getTheme } from "@/common/theme"
 import { useLoginMutation } from "@/features/auth/api/authApi"
 import { type LoginInputs, loginSchema } from "@/features/auth/lib/schemas"
@@ -14,27 +15,29 @@ import FormLabel from "@mui/material/FormLabel"
 import Grid from "@mui/material/Grid"
 import TextField from "@mui/material/TextField"
 import { Controller, type SubmitHandler, useForm } from "react-hook-form"
+import { Navigate } from "react-router"
 import styles from "./Login.module.css"
 
 export const Login = () => {
+  const isLoggedIn = useAppSelector(selectIsLoggedIn)
   const themeMode = useAppSelector(selectThemeMode)
 
   const [login] = useLoginMutation()
 
   const dispatch = useAppDispatch()
 
-  const theme = getTheme(themeMode)
-
   const {
     register,
     handleSubmit,
     reset,
     control,
-    formState: { errors },
+    formState: { errors }
   } = useForm<LoginInputs>({
     resolver: zodResolver(loginSchema),
-    defaultValues: { login: "", password: "", rememberMe: false },
+    defaultValues: { login: "", password: "", rememberMe: false }
   })
+
+  const theme = getTheme(themeMode)
 
   const onSubmit: SubmitHandler<LoginInputs> = (data) => {
     login(data).then((res) => {
@@ -47,32 +50,41 @@ export const Login = () => {
     })
   }
 
+  if (isLoggedIn) {
+    return <Navigate to={Path.Main} />
+  }
+
   return (
     <Grid container justifyContent={"center"}>
       <form onSubmit={handleSubmit(onSubmit)}>
         <FormControl>
           <FormLabel>
             <p>
-              To login use the login and password of Basic authentication from
+              Login and password are set in
               <a
                 style={{ color: theme.palette.primary.main, marginLeft: "5px" }}
-                href="https://apihub.it-incubator.io"
+                href="https://apihub.it-incubator.io/ru"
                 target="_blank"
                 rel="noreferrer"
               >
                 APIHub
               </a>
             </p>
-            <p>(Trelly API → settings)</p>
+            <p>APIHub → Trelly API → settings → Basic authentication</p>
           </FormLabel>
           <FormGroup>
-            <TextField label="Login" margin="normal" error={!!errors.login} {...register("login")} />
+            <TextField
+              label="Login"
+              margin="normal"
+              error={!!errors.login}
+              {...register("login")}
+            />
             {errors.login && <span className={styles.errorMessage}>{errors.login.message}</span>}
             <TextField
               type="password"
               label="Password"
               margin="normal"
-              error={!!errors.login}
+              error={!!errors.password}
               {...register("password")}
             />
             {errors.password && <span className={styles.errorMessage}>{errors.password.message}</span>}

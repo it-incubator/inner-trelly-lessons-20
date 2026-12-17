@@ -1,15 +1,15 @@
-import { EditableSpan } from "@/common/components"
+import { EditableSpan } from "@/common/components/EditableSpan/EditableSpan"
 import { useAppDispatch } from "@/common/hooks"
-import type { RequestStatus } from "@/common/types"
 import {
   todolistsApi,
   useRemoveTodolistMutation,
-  useUpdateTodolistTitleMutation,
+  useUpdateTodolistTitleMutation
 } from "@/features/todolists/api/todolistsApi"
 import type { DomainTodolist } from "@/features/todolists/lib/types"
 import DeleteIcon from "@mui/icons-material/Delete"
 import IconButton from "@mui/material/IconButton"
 import styles from "./TodolistTitle.module.css"
+import { RequestStatus } from "@/common/types"
 
 type Props = {
   todolist: DomainTodolist
@@ -47,12 +47,14 @@ export const TodolistTitle = ({ todolist }: Props) => {
     updateTodolistTitle({ id, title })
   }
 
+  const isTodolistStatusLoading = entityStatus === "loading"
+
   return (
     <div className={styles.container}>
       <h3>
-        <EditableSpan value={title} onChange={changeTodolistTitle} />
+        <EditableSpan value={title} onChange={changeTodolistTitle} disabled={isTodolistStatusLoading} />
       </h3>
-      <IconButton onClick={deleteTodolist} disabled={entityStatus === "loading"}>
+      <IconButton onClick={deleteTodolist} disabled={isTodolistStatusLoading}>
         <DeleteIcon />
       </IconButton>
     </div>

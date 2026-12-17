@@ -1,13 +1,12 @@
 import { baseApi } from "@/app/baseApi"
 import { instance } from "@/common/instance"
 import type { ApiResource, BaseResponse } from "@/common/types"
-import type { DomainTask, GetTasksResponse, TaskAttributes, TasksData, UpdateTaskModel } from "./tasksApi.types"
-
-export const toDomainTask = ({ id, attributes }: ApiResource<TaskAttributes>, todolistId: string): DomainTask => ({
-  id,
-  ...attributes,
-  todolistId,
-})
+import type {
+  DomainTask,
+  GetTasksResponse,
+  TaskAttributes, TasksData,
+  UpdateTaskModel
+} from "@/features/todolists/api/tasksApi.types"
 
 export const tasksApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
@@ -50,10 +49,16 @@ export const tasksApi = baseApi.injectEndpoints({
 
 export const { useGetTasksQuery, useAddTaskMutation, useRemoveTaskMutation, useUpdateTaskMutation } = tasksApi
 
+const toDomainTask = ({ id, attributes }: ApiResource<TaskAttributes>, todolistId: string): DomainTask => ({
+  id,
+  ...attributes,
+  todolistId,
+})
+
 export const _tasksApi = {
   getTasks(todolistId: string) {
     return instance
-      .get<GetTasksResponse>(`/boards/${todolistId}/tasks`, { params: { pageSize: 20 } })
+      .get<GetTasksResponse>(`/boards/${todolistId}/tasks`)
       .then((res) => res.data.data.map((task) => toDomainTask(task, todolistId)))
   },
   createTask(payload: { todolistId: string; title: string }) {

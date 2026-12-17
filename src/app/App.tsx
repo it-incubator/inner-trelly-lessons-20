@@ -1,6 +1,6 @@
-import "./App.css"
 import { selectThemeMode, setIsLoggedInAC } from "@/app/app-slice"
-import { ErrorSnackbar, Header } from "@/common/components"
+import { ErrorSnackbar } from "@/common/components"
+import { Header } from "@/common/components/Header/Header"
 import { useAppDispatch, useAppSelector } from "@/common/hooks"
 import { Routing } from "@/common/routing"
 import { getTheme } from "@/common/theme"
@@ -12,9 +12,9 @@ import { useEffect, useState } from "react"
 import styles from "./App.module.css"
 
 export const App = () => {
-  const themeMode = useAppSelector(selectThemeMode)
-  
   const [isInitialized, setIsInitialized] = useState(false)
+
+  const themeMode = useAppSelector(selectThemeMode)
 
   const { data, isLoading } = useMeQuery()
 
