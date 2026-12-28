@@ -12,7 +12,7 @@ export const appSlice = createSlice({
     isLoggedIn: false
   },
   selectors: {
-    selectThemeMode: state => state.themeMode,
+    selectThemeMode: (state) => state.themeMode,
     selectAppStatus: (state) => state.status,
     selectAppError: (state) => state.error,
     selectIsLoggedIn: (state) => state.isLoggedIn
