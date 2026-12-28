@@ -1,4 +1,5 @@
 import { baseApi } from "@/app/baseApi"
+import { PAGE_SIZE } from "@/common/constants"
 import { instance } from "@/common/instance"
 import type { ApiResource, BaseResponse } from "@/common/types"
 import type {
@@ -10,28 +11,34 @@ import type {
 
 export const tasksApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
-    getTasks: build.query<TasksData, string>({
-      query: (todolistId) => `boards/${todolistId}/tasks`,
-      transformResponse: (res: GetTasksResponse, _meta, todolistId): TasksData => ({
-        items: res.data.map((task) => toDomainTask(task, todolistId)),
-        totalCount: res.meta.totalCount,
+    getTasks: build.query<
+      TasksData,
+      { todolistId: string; params: { pageNumber: number } }
+    >({
+      query: ({ todolistId, params }) => ({
+        url: `boards/${todolistId}/tasks`,
+        params: { pageNumber: params.pageNumber, pageSize: PAGE_SIZE }
       }),
-      providesTags: ["Task"],
+      transformResponse: (res: GetTasksResponse, _meta, { todolistId }): TasksData => ({
+        items: res.data.map((task) => toDomainTask(task, todolistId)),
+        totalCount: res.meta.totalCount
+      }),
+      providesTags: (_res, _err, { todolistId }) => [{ type: "Task", id: todolistId }]
     }),
     addTask: build.mutation<BaseResponse<ApiResource<TaskAttributes>>, { todolistId: string; title: string }>({
       query: ({ todolistId, title }) => ({
         url: `boards/${todolistId}/tasks`,
         method: "POST",
-        body: { data: { type: "tasks", attributes: { title } } },
+        body: { data: { type: "tasks", attributes: { title } } }
       }),
-      invalidatesTags: ["Task"],
+      invalidatesTags: (_res, _err, { todolistId }) => [{ type: "Task", id: todolistId }]
     }),
     removeTask: build.mutation<void, { todolistId: string; taskId: string }>({
       query: ({ todolistId, taskId }) => ({
         url: `boards/${todolistId}/tasks/${taskId}`,
-        method: "DELETE",
+        method: "DELETE"
       }),
-      invalidatesTags: ["Task"],
+      invalidatesTags: (_res, _err, { todolistId }) => [{ type: "Task", id: todolistId }]
     }),
     updateTask: build.mutation<
       BaseResponse<ApiResource<TaskAttributes>>,
@@ -40,11 +47,39 @@ export const tasksApi = baseApi.injectEndpoints({
       query: ({ todolistId, taskId, model }) => ({
         url: `boards/${todolistId}/tasks/${taskId}`,
         method: "PATCH",
-        body: { data: { type: "tasks", attributes: model } },
+        body: { data: { type: "tasks", attributes: model } }
       }),
-      invalidatesTags: ["Task"],
-    }),
-  }),
+      async onQueryStarted({ todolistId, taskId, model }, { dispatch, queryFulfilled, getState }) {
+        const cachedArgsForQuery = tasksApi.util.selectCachedArgsForQuery(getState(), "getTasks")
+
+        let patchResults: any[] = []
+        cachedArgsForQuery.forEach(({ params }) => {
+          patchResults.push(
+            dispatch(
+              tasksApi.util.updateQueryData(
+                "getTasks",
+                { todolistId, params: { pageNumber: params.pageNumber } },
+                (state) => {
+                  const index = state.items.findIndex((task) => task.id === taskId)
+                  if (index !== -1) {
+                    state.items[index] = { ...state.items[index], ...model }
+                  }
+                },
+              ),
+            ),
+          )
+        })
+        try {
+          await queryFulfilled
+        } catch {
+          patchResults.forEach((patchResult) => {
+            patchResult.undo()
+          })
+        }
+      },
+      invalidatesTags: (_res, _err, { todolistId }) => [{ type: "Task", id: todolistId }]
+    })
+  })
 })
 
 export const { useGetTasksQuery, useAddTaskMutation, useRemoveTaskMutation, useUpdateTaskMutation } = tasksApi
@@ -52,7 +87,7 @@ export const { useGetTasksQuery, useAddTaskMutation, useRemoveTaskMutation, useU
 const toDomainTask = ({ id, attributes }: ApiResource<TaskAttributes>, todolistId: string): DomainTask => ({
   id,
   ...attributes,
-  todolistId,
+  todolistId
 })
 
 export const _tasksApi = {
@@ -65,7 +100,7 @@ export const _tasksApi = {
     const { todolistId, title } = payload
     return instance
       .post<BaseResponse<ApiResource<TaskAttributes>>>(`/boards/${todolistId}/tasks`, {
-        data: { type: "tasks", attributes: { title } },
+        data: { type: "tasks", attributes: { title } }
       })
       .then((res) => toDomainTask(res.data.data, todolistId))
   },
@@ -73,12 +108,12 @@ export const _tasksApi = {
     const { todolistId, taskId, model } = payload
     return instance
       .patch<BaseResponse<ApiResource<TaskAttributes>>>(`/boards/${todolistId}/tasks/${taskId}`, {
-        data: { type: "tasks", attributes: model },
+        data: { type: "tasks", attributes: model }
       })
       .then((res) => toDomainTask(res.data.data, todolistId))
   },
   deleteTask(payload: { todolistId: string; taskId: string }) {
     const { todolistId, taskId } = payload
     return instance.delete(`/boards/${todolistId}/tasks/${taskId}`)
-  },
+  }
 }
