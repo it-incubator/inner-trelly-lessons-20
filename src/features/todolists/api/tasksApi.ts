@@ -11,7 +11,7 @@ import type {
 export const tasksApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     getTasks: build.query<TasksData, string>({
-      query: (todolistId) => ({ url: `boards/${todolistId}/tasks`, params: { pageSize: 20 } }),
+      query: (todolistId) => `boards/${todolistId}/tasks`,
       transformResponse: (res: GetTasksResponse, _meta, todolistId): TasksData => ({
         items: res.data.map((task) => toDomainTask(task, todolistId)),
         totalCount: res.meta.totalCount,
